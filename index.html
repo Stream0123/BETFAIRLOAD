@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhotoHub</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--text:#eaf0f8;--muted:#8fa0b8;--accent:#2aabee;--border:#243049}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6fb;--card:#fff;--text:#14202b;--muted:#5d6b7a;--border:#dde3ea}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.bar{background:var(--accent);color:#fff;text-align:center;padding:8px 12px;font-size:14px}
+.bar a{color:#fff;font-weight:700}
+nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--border)}
+.nav{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:800;font-size:20px;margin-right:auto}.brand span{color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.5}
+.hero{text-align:center;padding:64px 16px 48px;background:radial-gradient(circle at 20% 0,#2aabee55,transparent 55%),radial-gradient(circle at 90% 30%,#7b61ff44,transparent 50%)}
+.hero h1{font-size:clamp(28px,6vw,48px);margin:0 0 10px;letter-spacing:-.5px}
+.hero p{margin:0 auto 22px;max-width:540px;color:var(--muted)}
+.chip{display:inline-block;margin-top:16px;padding:4px 12px;border:1px solid var(--border);border-radius:999px;font-size:13px;color:var(--muted)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 80px}
+h2{font-size:22px;margin:28px 0 14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.grid{columns:3 220px;column-gap:12px}
+.item{position:relative;break-inside:avoid;margin-bottom:12px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--card)}
+.item img{width:100%;display:block;cursor:zoom-in;transition:transform .25s}.item img:hover{transform:scale(1.03)}
+.del{position:absolute;top:8px;right:8px;background:#e5484d;color:#fff;border:0;border-radius:8px;padding:5px 10px;cursor:pointer}
+input[type=text],input[type=password]{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:13px}.hide{display:none!important}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:60}
+#lb img{max-width:92%;max-height:90%;border-radius:8px}
+#lb button{position:absolute;background:#ffffff22;color:#fff;border:0;font-size:26px;width:46px;height:46px;border-radius:50%;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal .box{background:var(--card);border-radius:20px;padding:26px;width:100%;max-width:390px;border:1px solid var(--border);animation:pop .25s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;box-shadow:0 6px 20px #0006}
+footer{border-top:1px solid var(--border);padding:22px 16px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="bar">📢 Latest updates ke liye Telegram join karo · <a id="barlink" href="#" target="_blank" rel="noopener">Join karo</a></div>
+<nav><div class="nav">
+  <div class="brand">📸 <span id="t1">Photo</span>Hub</div>
+  <button class="btn ghost hide" id="alogout">Admin Logout</button>
+  <button class="btn" id="adminbtn">Admin Login</button>
+</div></nav>
+
+<header class="hero">
+  <h1>Latest photos, sabse pehle yahan ✨</h1>
+  <p>Naye photos aur updates ke liye humara Telegram channel join karo.</p>
+  <a class="btn" id="herolink" target="_blank" rel="noopener" href="#">✈️ Telegram Join karo</a><br>
+  <span class="chip" id="count">0 photos</span>
+</header>
+
+<div class="wrap">
+  <section id="admin" class="hide">
+    <h2>🛠 Admin Dashboard</h2>
+    <div class="card">
+      <strong>Photos upload</strong>
+      <div class="row"><input type="file" id="files" accept="image/*" multiple><button class="btn" id="up">Upload</button></div>
+      <strong>Telegram link</strong>
+      <div class="row"><input type="text" id="tglink" placeholder="https://t.me/your_channel"><button class="btn" id="savelink">Save</button></div>
+      <div class="muted" id="msg"></div>
+    </div>
+  </section>
+  <h2>Gallery</h2>
+  <div class="grid" id="grid"></div>
+  <p class="muted" id="empty">Abhi koi photo upload nahi hui.</p>
+</div>
+<footer>© PhotoHub</footer>
+
+<a class="btn fab" id="fab" target="_blank" rel="noopener" href="#">✈️ Telegram</a>
+
+<div id="lb"><button id="lprev" style="left:12px">‹</button><img alt=""><button id="lnext" style="right:12px">›</button><button id="lclose" style="top:12px;right:12px">×</button></div>
+
+<div class="modal" id="mtg"><div class="box" style="text-align:center">
+  <div style="font-size:46px">✈️</div>
+  <h3>Latest updates ke liye Telegram join karo!</h3>
+  <p class="muted">Naye photos aur updates sabse pehle Telegram par milte hain.</p>
+  <div class="row" style="justify-content:center"><a class="btn" id="pjoin" target="_blank" rel="noopener" href="#">Telegram Join karo</a><button class="btn ghost" id="pclose">Baad me</button></div>
+</div></div>
+
+<div class="modal" id="madmin"><div class="box">
+  <h3>Admin Login</h3>
+  <p class="muted">Apna GitHub token paste karo (README me banane ka tareeka hai). Ye sirf aapke browser me save hota hai.</p>
+  <input type="password" id="tok" placeholder="github_pat_...">
+  <div class="muted" id="aerr"></div>
+  <div class="row"><button class="btn" id="aok">Login</button><button class="btn ghost" id="aclose">Cancel</button></div>
+</div></div>
+
+<script>
+/* ====== SIRF YE 4 CHEEZEIN BADLO ====== */
+const CFG = { owner:'YOUR_GITHUB_USERNAME', repo:'photohub', branch:'main', telegram:'https://t.me/your_channel' };
+/* ====================================== */
+const $ = (i) => document.getElementById(i);
+let photos = [], tgLink = CFG.telegram, token = '', admin = false, cur = 0, tgNext = null;
+try { token = localStorage.getItem('gh_token') || ''; } catch {}
+
+const api = (p, o = {}) => fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/${p}`, { ...o,
+  headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } });
+const src = (p) => admin ? `https://raw.githubusercontent.com/${CFG.owner}/${CFG.repo}/${CFG.branch}/photos/${p.file}` : 'photos/' + p.file;
+
+async function getManifest() {
+  const r = await api('contents/photos.json?ref=' + CFG.branch);
+  if (r.status === 404) return { sha: null, data: { photos: [], telegram: '' } };
+  if (!r.ok) throw new Error('Manifest read fail (' + r.status + ')');
+  const j = await r.json();
+  return { sha: j.sha, data: JSON.parse(atob(j.content.replace(/\n/g, ''))) };
+}
+async function saveManifest(data, sha) {
+  const body = { message: 'Update photos', content: btoa(JSON.stringify(data, null, 1)), branch: CFG.branch };
+  if (sha) body.sha = sha;
+  const r = await api('contents/photos.json', { method: 'PUT', body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('Manifest save fail (' + r.status + ')');
+}
+const toB64 = (file) => new Promise((res, rej) => {           // resize + JPEG compress
+  const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => {
+    const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+  };
+  img.onerror = () => rej(new Error('Image padh nahi paaye')); img.src = u;
+});
+
+function setLinks() {
+  const ok = /^https:\/\/t\.me\/\S+/.test(tgLink) && !/your_channel/.test(tgLink);
+  ['barlink', 'herolink', 'fab', 'pjoin'].forEach((i) => $(i).href = ok ? tgLink : '#');
+  return ok;
+}
+function render() {
+  setLinks();
+  $('count').textContent = photos.length + ' photos';
+  $('empty').classList.toggle('hide', photos.length > 0);
+  $('admin').classList.toggle('hide', !admin);
+  $('alogout').classList.toggle('hide', !admin);
+  $('adminbtn').classList.toggle('hide', admin);
+  const g = $('grid'); g.textContent = '';
+  photos.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'item';
+    const im = document.createElement('img'); im.src = src(p); im.loading = 'lazy'; im.alt = 'photo';
+    im.onclick = () => openLb(i); d.appendChild(im);
+    if (admin) {
+      const b = document.createElement('button'); b.className = 'del'; b.textContent = 'Delete';
+      b.onclick = () => del(p); d.appendChild(b);
+    }
+    g.appendChild(d);
+  });
+}
+async function load() {
+  try {
+    let m;
+    if (admin) m = (await getManifest()).data;
+    else m = await (await fetch('photos.json?t=' + Date.now())).json();
+    photos = (m.photos || []).sort((a, b) => b.ts - a.ts);
+    if (m.telegram) tgLink = m.telegram;
+    $('tglink').value = tgLink;
+  } catch (e) { $('msg').textContent = e.message; }
+  render();
+}
+
+/* lightbox */
+function openLb(i) { cur = i; $('lb').querySelector('img').src = src(photos[i]); $('lb').style.display = 'flex'; }
+const step = (d) => openLb((cur + d + photos.length) % photos.length);
+$('lprev').onclick = (e) => { e.stopPropagation(); step(-1); };
+$('lnext').onclick = (e) => { e.stopPropagation(); step(1); };
+$('lclose').onclick = $('lb').onclick = () => { $('lb').style.display = 'none'; };
+
+/* Telegram popup: khulte hi, band karne par 60 sec baad firse */
+const joined = () => { try { const t = +localStorage.getItem('tg_clicked'); return t && Date.now() - t < 864e5; } catch { return false; } };
+function showTg() {
+  if (admin || joined()) return;
+  if (!setLinks()) { tgNext = setTimeout(showTg, 5000); return; }
+  $('mtg').style.display = 'flex';
+}
+$('pclose').onclick = () => { $('mtg').style.display = 'none'; clearTimeout(tgNext); tgNext = setTimeout(showTg, 60000); };
+$('pjoin').onclick = () => { try { localStorage.setItem('tg_clicked', Date.now()); } catch {} $('mtg').style.display = 'none'; clearTimeout(tgNext); };
+
+/* admin */
+async function tryLogin(t) {
+  token = t; const r = await api('');
+  if (!r.ok) { token = ''; return 'Token galat hai ya is repo ka access nahi (' + r.status + ')'; }
+  const j = await r.json();
+  if (!j.permissions || !j.permissions.push) { token = ''; return 'Token me write (Contents: Read and write) permission nahi hai.'; }
+  try { localStorage.setItem('gh_token', t); } catch {}
+  admin = true; return '';
+}
+$('adminbtn').onclick = () => { $('aerr').textContent = ''; $('madmin').style.display = 'flex'; };
+$('aclose').onclick = () => { $('madmin').style.display = 'none'; };
+$('aok').onclick = async () => {
+  const t = $('tok').value.trim(); if (!t) return;
+  $('aerr').textContent = 'Check ho raha hai...';
+  const e = await tryLogin(t);
+  if (e) { $('aerr').textContent = e; return; }
+  $('tok').value = ''; $('madmin').style.display = 'none'; load();
+};
+$('alogout').onclick = () => { try { localStorage.removeItem('gh_token'); } catch {} token = ''; admin = false; load(); };
+
+$('up').onclick = async () => {
+  const fs = [...$('files').files]; if (!fs.length) { $('msg').textContent = 'Pehle photos choose karo.'; return; }
+  $('up').disabled = true; const added = [];
+  try {
+    for (let i = 0; i < fs.length; i++) {
+      $('msg').textContent = `Upload ho raha hai ${i + 1}/${fs.length}...`;
+      const name = 'p' + Date.now() + Math.random().toString(36).slice(2, 6) + '.jpg';
+      const r = await api('contents/photos/' + name, { method: 'PUT',
+        body: JSON.stringify({ message: 'Add photo', content: await toB64(fs[i]), branch: CFG.branch }) });
+      if (!r.ok) throw new Error('Upload fail (' + r.status + ')');
+      added.push({ file: name, ts: Date.now() });
+    }
+    $('msg').textContent = `${added.length} photo(s) upload ho gayi ✅ (public site pe 1-2 min me dikhegi)`;
+  } catch (e) { $('msg').textContent = e.message; }
+  if (added.length) { try { const m = await getManifest(); m.data.photos.push(...added); await saveManifest(m.data, m.sha); } catch (e) { $('msg').textContent = e.message; } }
+  $('files').value = ''; $('up').disabled = false; load();
+};
+async function del(p) {
+  if (!confirm('Ye photo delete karni hai?')) return;
+  try {
+    const f = await api(`contents/photos/${p.file}?ref=${CFG.branch}`);
+    if (f.ok) await api('contents/photos/' + p.file, { method: 'DELETE', body: JSON.stringify({ message: 'Delete photo', sha: (await f.json()).sha, branch: CFG.branch }) });
+    const m = await getManifest(); m.data.photos = m.data.photos.filter((x) => x.file !== p.file); await saveManifest(m.data, m.sha);
+    $('msg').textContent = 'Delete ho gayi ✅';
+  } catch (e) { $('msg').textContent = e.message; }
+  load();
+}
+$('savelink').onclick = async () => {
+  const v = $('tglink').value.trim();
+  if (!/^https:\/\/t\.me\/\S+/.test(v)) { $('msg').textContent = 'Link https://t.me/ se shuru hona chahiye.'; return; }
+  try { const m = await getManifest(); m.data.telegram = v; await saveManifest(m.data, m.sha); tgLink = v; $('msg').textContent = 'Link save ho gaya ✅'; render(); }
+  catch (e) { $('msg').textContent = e.message; }
+};
+
+(async () => { if (token) await tryLogin(token); await load(); setTimeout(showTg, 1500); })();
+</script>
+</body>
+</html>
